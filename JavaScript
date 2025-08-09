@@ -1,0 +1,68 @@
+const passwordInput = document.getElementById('passwordInput');
+const strengthBar = document.getElementById('strengthBar');
+const feedback = document.getElementById('feedback');
+
+// Common weak passwords list
+const commonPasswords = [
+  '123456', 'password', '12345678', 'qwerty', 'abc123', '111111', 'letmein', 'monkey'
+];
+
+function checkPasswordStrength(password) {
+  let score = 0;
+  let messages = [];
+
+  // Length check
+  if (password.length >= 8) score++;
+  else messages.push("Make your password at least 8 characters long.");
+
+  // Lowercase
+  if (/[a-z]/.test(password)) score++;
+  else messages.push("Add lowercase letters.");
+
+  // Uppercase
+  if (/[A-Z]/.test(password)) score++;
+  else messages.push("Add uppercase letters.");
+
+  // Numbers
+  if (/\d/.test(password)) score++;
+  else messages.push("Add numbers.");
+
+  // Special characters
+  if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) score++;
+  else messages.push("Add special characters.");
+
+  // Check common passwords
+  if (commonPasswords.includes(password.toLowerCase())) {
+    messages.push("Avoid using common passwords.");
+  }
+
+  return { score, messages };
+}
+
+passwordInput.addEventListener('input', () => {
+  const pwd = passwordInput.value;
+  const { score, messages } = checkPasswordStrength(pwd);
+
+  // Update strength bar
+  strengthBar.setAttribute('data-strength', score);
+
+  // Clear old feedback
+  feedback.innerHTML = '';
+
+  if (pwd.length === 0) {
+    strengthBar.setAttribute('data-strength', 0);
+    return;
+  }
+
+  if (score === 5 && !commonPasswords.includes(pwd.toLowerCase())) {
+    const li = document.createElement('li');
+    li.textContent = "Strong password!";
+    feedback.appendChild(li);
+  } else {
+    messages.forEach(msg => {
+      const li = document.createElement('li');
+      li.textContent = msg;
+      feedback.appendChild(li);
+    });
+  }
+});
